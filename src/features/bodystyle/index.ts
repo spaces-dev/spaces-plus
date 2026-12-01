@@ -13,6 +13,10 @@ import {
 
 export const bodyStyle: Feature = defineToggle({
   id: toggleId.background,
+  place: {
+    card: true,
+    order: 1,
+  },
   title: 'Фон сайта',
   listed: false,
   description: 'Позволяет изменять фон сайта. В подборке есть набор изображений, также можно переключиться на использование цвета.',

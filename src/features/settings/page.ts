@@ -1,12 +1,12 @@
 import type { Feature } from '@/core/feature'
 import { el } from '@zero-dependency/dom'
 import { ensureStyle, removeStyle } from '@/core/appearance'
-import { checkboxDisabledClass, onSiteChange, siteCheckbox } from '@/core/checkbox'
+import { checkboxDisabledClass, onSiteChange, setChecked, siteCheckbox } from '@/core/checkbox'
 import { byId } from '@/core/dom'
-import { unavailableOnTouch } from '@/core/feature'
+import { isCardPlace, unavailableOnTouch } from '@/core/feature'
 import { attentionTitle, closable, modalConfirm, modalMessage, notice } from '@/core/modals'
 import { pkgVersion } from '@/core/pkg-info'
-import { resetSpacesCookies, setSetting, settingEnabled } from '@/core/settings-store'
+import { clearSettings, isFlag, setSetting, settingEnabled, subscribeSettings } from '@/core/settings-store'
 import {
   backupFlag,
   baseUrl,
@@ -20,21 +20,35 @@ import {
   settingsPath,
   siteSettingsUrl,
 } from '@/core/site'
-import { groupedOptionIds, isGroupedOption, settingsSections } from '@/features/catalog'
-import { renderChangelog } from '@/features/check-updates/changelog'
-import { clearReaderSelection } from '@/features/delete-readers'
-import { clearHiddenGhosts } from '@/features/halloween/halloween'
-import { clearStoredSmiles } from '@/features/recent-smiles/storage'
-import { clearGeoPromptSkip } from '@/features/weather/api'
+import { renderChangelog } from '@/features/check-updates'
 import settingsCss from '@/styles/settings.scss?inline'
 import { renderBackup } from './backup'
 import { plusSettingsTitle, settingsAreaId, settingsDom, settingsGroupId } from './ids'
+import { settingsLayout } from './layout'
 
 const crumbSep = '<span class="location-bar__sep ico"></span>'
 const unsupportedClass = 'stnd-block-yellow'
 const telegramUrl = 'https://t.me/spaces_dev'
 const heartIcon = '/i/dark/em/36/2764-FE0F.png'
 const subviewTitle = (title: string) => `Spaces Plus: ${title}`
+
+let stopSettingsSync = () => {}
+
+export function watchSettings(features: readonly Feature[]) {
+  stopSettingsSync()
+  stopSettingsSync = subscribeSettings(() => {
+    for (const feature of features) {
+      if (!isFlag(feature.id)) continue
+      const input = byId<HTMLInputElement>(feature.id)
+      if (!input) continue
+      const enabled = settingEnabled(feature.id)
+      setChecked(input, enabled)
+      if (enabled || !feature.optionsId) continue
+      byId(feature.optionsId)?.remove()
+    }
+  })
+  return stopSettingsSync
+}
 
 interface SectionLink {
   id: string
@@ -85,7 +99,7 @@ function appendFeature(feature: Feature, target: HTMLElement) {
 
   const enabled = settingEnabled(feature.id)
   const unsupported = unavailableOnTouch(feature)
-  if (unsupported && enabled) setSetting(feature.id, false)
+  if (unsupported && enabled && isFlag(feature.id)) setSetting(feature.id, false)
 
   const turnedOn = enabled && !unsupported
   const { input, label } = siteCheckbox(feature.id, turnedOn, unsupported ? unsupportedClass : undefined)
@@ -101,7 +115,7 @@ function appendFeature(feature: Feature, target: HTMLElement) {
   onSiteChange(input, (checked) => {
     if (feature.onToggle?.(checked) === false) return false
 
-    setSetting(feature.id, checked)
+    if (isFlag(feature.id)) setSetting(feature.id, checked)
     if (checked) {
       feature.renderOptions?.(input)
       return
@@ -179,6 +193,7 @@ function paintAbout() {
 }
 
 function openSettings(features: Feature[]) {
+  stopSettingsSync()
   if (queryFlag(plusSettingsFlag) !== '1') {
     document.title = plusSettingsTitle
     history.pushState({ [plusSettingsFlag]: '1' }, plusSettingsTitle, plusSettingsUrl())
@@ -194,10 +209,9 @@ function openSettings(features: Feature[]) {
     path.innerHTML = path.innerHTML.replace('Настройки', `<a href="${siteSettingsUrl()}">Настройки</a>${crumbSep}<span id="${settingsDom.crumb}">Spaces Plus</span>`)
   }
 
-  const groupedCards = groupedOptionIds.map((id) => {
-    const feature = features.find(item => item.id === id)
-    if (!feature?.title) return ''
-    return settingsCard(settingsGroupId(id), feature.title, settingsAreaId(id))
+  const layout = settingsLayout(features)
+  const groupedCards = layout.cards.map((feature) => {
+    return settingsCard(settingsGroupId(feature.id), feature.title ?? '', settingsAreaId(feature.id))
   }).join('')
 
   root.innerHTML = `
@@ -221,17 +235,11 @@ function openSettings(features: Feature[]) {
   const area = byId(settingsDom.area)
   if (!area) return
 
-  const byFeature = new Map(features.map(feature => [feature.id, feature]))
   const placed = new Set<string>()
 
-  for (const section of settingsSections) {
-    const items = section.ids.flatMap((id) => {
-      const feature = byFeature.get(id)
-      return feature?.title ? [feature] : []
-    })
-    if (!items.length) continue
+  for (const section of layout.sections) {
     area.append(el('div', { className: 'sp-group-title', textContent: section.title }))
-    for (const feature of items) {
+    for (const feature of section.features) {
       placed.add(feature.id)
       appendFeature(feature, area)
     }
@@ -239,7 +247,8 @@ function openSettings(features: Feature[]) {
 
   for (const feature of features) {
     if (!feature.title || placed.has(feature.id)) continue
-    const target = isGroupedOption(feature.id) ? byId(settingsAreaId(feature.id)) : area
+    const card = feature.place && isCardPlace(feature.place)
+    const target = card ? byId(settingsAreaId(feature.id)) : area
     if (!target) continue
     appendFeature(feature, target)
   }
@@ -282,11 +291,7 @@ function openSettings(features: Feature[]) {
   })
   reset.onclick = () => {
     modalConfirm('Вы действительно хотите полностью сбросить настройки?', true, () => {
-      resetSpacesCookies()
-      clearStoredSmiles()
-      clearGeoPromptSkip()
-      clearReaderSelection()
-      clearHiddenGhosts()
+      resetInstalledState(features)
       location.reload()
     })
     return false
@@ -294,6 +299,12 @@ function openSettings(features: Feature[]) {
 
   misc?.append(backup, changelog, reset)
   paintAbout()
+  watchSettings(features)
+}
+
+export function resetInstalledState(features: readonly Feature[]) {
+  clearSettings()
+  for (const feature of features) feature.reset?.()
 }
 
 export function createSettingsPage(features: Feature[]): Feature {

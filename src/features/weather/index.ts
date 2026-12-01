@@ -13,6 +13,7 @@ import {
   detectCity,
   getWeather,
   readWeatherCache,
+  resetWeather,
   unixTime,
 } from './api'
 import {
@@ -67,11 +68,16 @@ function renderWidget() {
 
 export const weatherWidget: Feature = defineToggle({
   id: toggleId.weather,
+  place: {
+    card: true,
+    order: 2,
+  },
   title: 'Виджет погоды',
   description: 'Отображает текущую погоду: температуру, облачность, влажность, давление и ветер.</br></br>Локация и API-ключ сохраняются по Enter. Виджет показывается в правом меню и не работает вместе с функцией «Скрыть правое меню».',
   desktopOnly: true,
   optionsId: weatherOptionsId,
   renderOptions: renderWeatherOptions,
+  reset: resetWeather,
   onToggle: (enabled) => {
     if (!enabled || !settingEnabled(toggleId.rightbar)) return
     modalMessage('Виджет погоды', 'Виджет погоды показывается в правом меню. Сначала отключите «Скрыть правое меню».', notice)

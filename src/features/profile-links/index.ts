@@ -1,6 +1,6 @@
 import type { Feature } from '@/core/feature'
 import { el } from '@zero-dependency/dom'
-import { defineToggle } from '@/core/feature'
+import { defineToggle, settingsSection } from '@/core/feature'
 import { getSettings, setSetting, settingKey } from '@/core/settings-store'
 import { pathAt, pathIndex, session } from '@/core/site'
 import { toggleId } from '@/types/toggles'
@@ -148,6 +148,10 @@ function apply() {
 
 export const profileLinks: Feature = defineToggle({
   id: toggleId.profileLinks,
+  place: {
+    section: settingsSection.interface,
+    order: 4,
+  },
   title: 'Разделы профиля',
   description: 'В своем профиле появляется кнопка «Настроить список», которая позволяет менять порядок ссылок на разделы и скрывать их.',
   start: (ctx) => {

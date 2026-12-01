@@ -57,5 +57,5 @@ export const features = [
   firstLaunch,
   halloween,
   newYear,
-  createSettingsPage(configurable),
+  createSettingsPage([...configurable, halloween]),
 ]

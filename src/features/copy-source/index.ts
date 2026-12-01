@@ -1,6 +1,6 @@
 import type { Feature } from '@/core/feature'
 import { el } from '@zero-dependency/dom'
-import { defineToggle } from '@/core/feature'
+import { defineToggle, settingsSection } from '@/core/feature'
 import { log } from '@/core/log'
 import { toggleId } from '@/types/toggles'
 import { toSource } from './to-source'
@@ -198,6 +198,10 @@ function dropDetached() {
 
 export const copySource: Feature = defineToggle({
   id: toggleId.copySource,
+  place: {
+    section: settingsSection.content,
+    order: 2,
+  },
   title: 'Копирование исходного текста',
   description: 'На записи появляется кнопка, в меню комментария и в почте — пункт «Исходный текст».',
   start: ctx => ctx.onDom(() => {

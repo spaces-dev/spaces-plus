@@ -1,8 +1,9 @@
 import type { SwfCard } from './card'
 import type { Feature } from '@/core/feature'
 import { el } from '@zero-dependency/dom'
-import { defineToggle } from '@/core/feature'
+import { defineToggle, settingsSection } from '@/core/feature'
 import { log } from '@/core/log'
+import { pageWindow } from '@/core/site'
 import { withStyle } from '@/core/with-style'
 import flashPlayerCss from '@/styles/features/flash-player.scss?inline'
 import { toggleId } from '@/types/toggles'
@@ -62,14 +63,6 @@ let abortRequest = () => {}
 let mountedId = ''
 let ruffleTask: Promise<RuffleSource> | null = null
 let releaseStorage = () => {}
-
-function pageWindow() {
-  try {
-    return unsafeWindow
-  } catch {
-    return window
-  }
-}
 
 function dropSolEntries(storage: Storage) {
   const keys: string[] = []
@@ -358,6 +351,10 @@ function sync() {
 
 export const flashPlayer: Feature = defineToggle({
   id: toggleId.flashPlayer,
+  place: {
+    section: settingsSection.media,
+    order: 3,
+  },
   title: 'Запуск Flash файлов',
   description: 'На странице SWF-файла кнопка «Запустить» открывает плеер.',
   start: withStyle(flashPlayerStyleId, flashPlayerCss, (ctx) => {

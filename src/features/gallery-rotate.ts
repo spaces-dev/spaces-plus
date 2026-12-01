@@ -1,6 +1,6 @@
 import type { Feature } from '@/core/feature'
 import { el, observeElement } from '@zero-dependency/dom'
-import { defineToggle } from '@/core/feature'
+import { defineToggle, settingsSection } from '@/core/feature'
 import { defaultSettings, getSettings, setSetting, settingKey } from '@/core/settings-store'
 import { siteUrl } from '@/core/site'
 import { withStyle } from '@/core/with-style'
@@ -55,6 +55,10 @@ function resetAngle() {
 
 export const galleryRotate: Feature = defineToggle({
   id: toggleId.gallery,
+  place: {
+    section: settingsSection.media,
+    order: 1,
+  },
   title: 'Поворот фотографий',
   description: 'Добавляется кнопка в просмотрщик фотографий, с помощью нее можно поворачивать изображение.',
   start: withStyle(galleryStyleId, galleryCss, (ctx) => {

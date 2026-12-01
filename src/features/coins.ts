@@ -1,5 +1,5 @@
 import type { Feature } from '@/core/feature'
-import { defineToggle } from '@/core/feature'
+import { defineToggle, settingsSection } from '@/core/feature'
 import { log } from '@/core/log'
 import { baseUrl, siteApi, siteApiError } from '@/core/site'
 import { toggleId } from '@/types/toggles'
@@ -36,6 +36,10 @@ async function claimWidget(coin: HTMLElement, claimed: WeakSet<HTMLElement>) {
 
 export const coins: Feature = defineToggle({
   id: toggleId.coins,
+  place: {
+    section: settingsSection.collect,
+    order: 0,
+  },
   title: 'Собирать бонусные монеты',
   description: 'Функция в автоматическом режиме ищет и собирает бонусные монеты.',
   start: (ctx) => {

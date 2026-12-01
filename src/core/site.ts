@@ -1,5 +1,4 @@
-import { pkgBasePath, pkgVersion } from './pkg-info'
-import { packVersion } from './version'
+import { pkgBasePath } from './pkg-info'
 
 export interface DeviceInfo {
   id: number
@@ -26,11 +25,20 @@ declare global {
   }
 }
 
+export function pageWindow(): Window {
+  try {
+    if (typeof unsafeWindow !== 'undefined' && unsafeWindow) return unsafeWindow
+  } catch {
+    // Менеджер отдаёт unsafeWindow только при наличии grant.
+  }
+  return window
+}
+
 export function readPage<T>(read: (win: Window) => T | null | undefined): T | undefined {
   const fromWindow = read(window)
   if (fromWindow != null) return fromWindow
   try {
-    return read(unsafeWindow) ?? undefined
+    return read(pageWindow()) ?? undefined
   } catch {
     return undefined
   }
@@ -144,8 +152,6 @@ export const host = location.hostname
 
 export const baseUrl = `${location.protocol}//${host}`
 
-export const versionNumber = packVersion(pkgVersion)
-
 const unsupportedDeviceIds = new Set([1, 2])
 const touchDeviceId = 3
 const desktopDeviceId = 4
@@ -180,7 +186,6 @@ export const session = {
   username: '',
   onlineNick: null as string | null,
   playerTrack: 0,
-  version: versionNumber,
 }
 
 export function readSession() {

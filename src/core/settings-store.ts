@@ -1,28 +1,11 @@
 import type { Settings } from '@/types/settings'
-import { Cookie } from '@zero-dependency/cookie'
 import { toggleId } from '@/types/toggles'
 import { coalesce } from './coalesce'
-import { assetOrigin, host, versionNumber } from './site'
+import { pkgVersion } from './pkg-info'
+import { assetOrigin } from './site'
+import { jsonCookie } from './site-cookie'
 
-export const storageKey = {
-  settings: 'SP_PLUS_SET',
-  weather: 'SP_WEATHER',
-  launch: 'SP_LAUNCH',
-} as const
-
-interface JsonCookies {
-  [storageKey.settings]: Settings
-  [storageKey.weather]: unknown
-}
-
-interface StringCookies {
-  [storageKey.launch]: string
-}
-
-type SpacesCookies = JsonCookies & StringCookies
-
-type Scalar = string | number | boolean | null
-type SettingValue = Scalar | readonly string[]
+const settingsCookie = 'SP_PLUS_SET'
 
 type NestedGroup = {
   [K in keyof Settings]: Settings[K] extends object ? K : never
@@ -44,13 +27,10 @@ type ValueAt<P extends string> = P extends `${infer Parent}.${infer Child}`
     ? Settings[P]
     : never
 
-type SetSetting = {
-  <P extends SettingPath>(key: P, value: ValueAt<P>): void
-  (key: string, value: SettingValue): void
-}
+export type Flag = {
+  [K in keyof Settings]: Settings[K] extends boolean ? K : never
+}[keyof Settings]
 
-const jsonKeys = new Set<keyof SpacesCookies>([storageKey.settings, storageKey.weather])
-const cookieLifetimeDays = 365
 const defaultBackgroundColor = '#DAE1E8'
 const defaultWeatherKey = '5f11ea40424990937175d20a072e0c72'
 
@@ -76,7 +56,7 @@ export const defaultSettings = {
   [toggleId.playback]: true,
   [toggleId.flashPlayer]: true,
   videoSpeed: 1,
-  upVersion: versionNumber,
+  upVersion: pkgVersion,
   hideNotify: {
     configImport: false,
   },
@@ -143,29 +123,11 @@ export function mergeSettings(saved: unknown): Settings {
   return next
 }
 
-export const cookies = new Cookie<SpacesCookies>({
-  attributes: {
-    path: '/',
-    domain: `.${host}`,
-    expires: cookieLifetimeDays,
-  },
-  encode: (value, name) => {
-    if (jsonKeys.has(name)) return JSON.stringify(value)
-    return String(value ?? '')
-  },
-  decode: (value, name) => {
-    if (!jsonKeys.has(name)) return value
-    try {
-      return JSON.parse(value)
-    } catch {
-      return null
-    }
-  },
-})
+const cookies = jsonCookie<{ [settingsCookie]: Settings }>()
 
-let current = mergeSettings(cookies.get(storageKey.settings))
+let current = mergeSettings(cookies.get(settingsCookie))
 
-if (!cookies.has(storageKey.settings)) cookies.set(storageKey.settings, current)
+if (!cookies.has(settingsCookie)) cookies.set(settingsCookie, current)
 
 const listeners = new Set<() => void>()
 
@@ -174,13 +136,17 @@ const emit = coalesce(() => {
 })
 
 function commit() {
-  cookies.set(storageKey.settings, current)
+  cookies.set(settingsCookie, current)
   emit()
 }
 
 export const getSettings = () => current
 
 export const settingEnabled = (id: string) => current[id as keyof Settings] === true
+
+export function isFlag(id: string): id is Flag {
+  return Object.hasOwn(defaultSettings, id) && typeof defaultSettings[id as keyof Settings] === 'boolean'
+}
 
 export const settingKey = {
   angle: 'angle',
@@ -198,11 +164,12 @@ export const settingKey = {
   weatherCity: 'weatherSet.city',
   weatherKey: 'weatherSet.key',
   weatherInterval: 'weatherSet.interval',
+  weatherTime: 'weatherSet.time',
   profileLinksOrder: 'profileLinksSet.order',
   profileLinksHidden: 'profileLinksSet.hidden',
 } as const satisfies Record<string, SettingPath>
 
-export const setSetting: SetSetting = (key: string, value: SettingValue) => {
+export function setSetting<P extends SettingPath>(key: P, value: ValueAt<P>) {
   const stored = Array.isArray(value) ? [...value] : value
   const [parent, child] = key.split('.')
   if (child && parent) {
@@ -227,7 +194,6 @@ export function subscribeSettings(listener: () => void) {
   }
 }
 
-export function resetSpacesCookies() {
-  cookies.remove(storageKey.settings)
-  cookies.remove(storageKey.weather)
+export function clearSettings() {
+  cookies.remove(settingsCookie)
 }

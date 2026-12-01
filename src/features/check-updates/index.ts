@@ -5,8 +5,10 @@ import { closable, modalMessage, quietButtonClass, removeAlert } from '@/core/mo
 import { pkgScript, pkgVersion } from '@/core/pkg-info'
 import { getSettings, setSetting, settingKey } from '@/core/settings-store'
 import { cacheBust } from '@/core/site'
-import { unpackVersion } from '@/core/version'
-import { compareSemver, escapeHtml, loadUpdates, renderSections } from './changelog'
+import { compareSemver, unpackVersion } from '@/core/version'
+import { escapeHtml, loadUpdates, renderChangelog, renderSections } from './changelog'
+
+export { renderChangelog }
 
 function latestReleased(changelog: NonNullable<Awaited<ReturnType<typeof loadUpdates>>>) {
   return changelog.releases.find(release => !release.unreleased)

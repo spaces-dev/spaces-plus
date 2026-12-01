@@ -7,8 +7,11 @@ import {
   modalMessage,
   quietButtonClass,
 } from '@/core/modals'
-import { cookies, storageKey } from '@/core/settings-store'
 import { communityUrl, plusSettingsUrl } from '@/core/site'
+import { textCookie } from '@/core/site-cookie'
+
+const launchCookie = 'SP_LAUNCH'
+const launch = textCookie<{ [launchCookie]: string }>()
 
 const officialSite = 'https://spaces-dev.github.io'
 const warnColor = '#f86934'
@@ -18,7 +21,7 @@ export const firstLaunch: Feature = {
   core: true,
   start: () => {
     try {
-      if (cookies.get(storageKey.launch) !== null) return
+      if (launch.get(launchCookie) !== null) return
 
       modalMessage(
         'Спасибо за установку Spaces Plus',
@@ -39,7 +42,7 @@ export const firstLaunch: Feature = {
       })
       pad.append(button)
       document.querySelector(alertContentSelector)?.append(pad)
-      cookies.set(storageKey.launch, '1')
+      launch.set(launchCookie, '1')
     } catch (error) {
       log.error('first-launch', error)
     }

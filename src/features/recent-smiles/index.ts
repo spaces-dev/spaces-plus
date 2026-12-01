@@ -15,16 +15,21 @@ import {
   toggleStored,
 } from './menu'
 import { recentsOptionsId, renderRecentOptions } from './options'
-import { compactSmiles } from './storage'
+import { clearStoredSmiles, compactSmiles } from './storage'
 
 const recentsStyleId = 'SP_STYLE_RECENTS'
 
 export const recentSmiles: Feature = defineToggle({
   id: toggleId.recents,
+  place: {
+    card: true,
+    order: 3,
+  },
   title: 'Ранее использованные смайлики',
   description: 'В меню смайликов добавляется раздел с ранее использованными смайликами. Чтобы смайл туда попал, выберите его из меню или с зажатым Shift нажмите на ячейку: плюс в правом верхнем углу добавляет, крестик убирает.',
   optionsId: recentsOptionsId,
   renderOptions: renderRecentOptions,
+  reset: clearStoredSmiles,
   start: withStyle(recentsStyleId, recentsCss, () => {
     compactSmiles()
 

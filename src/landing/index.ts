@@ -1,8 +1,8 @@
 import type { TextPart } from './content'
 import type { Changelog } from '@/features/check-updates/types'
 import { pkgScript, pkgVersion } from '@/core/pkg-info'
+import { compareSemver } from '@/core/version'
 import {
-  compareSemver,
   formatDate,
   renderSections,
 } from '@/features/check-updates/changelog'

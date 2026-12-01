@@ -164,7 +164,7 @@ function ghostKey(index: number) {
   return `${ghostKeyPrefix}${index}`
 }
 
-export function clearHiddenGhosts() {
+function clearHiddenGhosts() {
   for (const key of Object.keys(sessionStorage)) {
     if (key.startsWith(ghostKeyPrefix)) sessionStorage.removeItem(key)
   }
@@ -504,6 +504,7 @@ export function mountHalloween(variant: 'site' | 'page') {
 export const halloween: Feature = {
   id: 'halloween',
   core: true,
+  reset: clearHiddenGhosts,
   start: (ctx) => {
     if (!inSeason()) return
 

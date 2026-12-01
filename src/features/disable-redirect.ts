@@ -1,5 +1,5 @@
 import type { Feature } from '@/core/feature'
-import { defineToggle } from '@/core/feature'
+import { defineToggle, settingsSection } from '@/core/feature'
 import { anchoredHref, searchParam } from '@/core/site'
 import { toggleId } from '@/types/toggles'
 
@@ -8,6 +8,10 @@ const redirectParam = 'redirect'
 
 export const disableRedirect: Feature = defineToggle({
   id: toggleId.redirect,
+  place: {
+    section: settingsSection.interface,
+    order: 1,
+  },
   title: 'Внешние ссылки без редиректа',
   description: 'Функция избавляет от предупреждения при переходе по внешней ссылке.',
   start: ctx => ctx.onDom(() => {

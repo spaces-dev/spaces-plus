@@ -1,6 +1,6 @@
 import type { Feature } from '@/core/feature'
 import { el, observeElement } from '@zero-dependency/dom'
-import { defineToggle } from '@/core/feature'
+import { defineToggle, settingsSection } from '@/core/feature'
 import { log } from '@/core/log'
 import { readPage, siteUrl } from '@/core/site'
 import { toggleId } from '@/types/toggles'
@@ -198,6 +198,10 @@ function syncDownload() {
 
 export const playerDownload: Feature = defineToggle({
   id: toggleId.player,
+  place: {
+    section: settingsSection.media,
+    order: 0,
+  },
   title: 'Кнопка загрузки трека из плеера',
   description: 'Добавляется кнопка в аудиоплеер, которая позволяет скачивать воспроизведенный трек.',
   start: (ctx) => {

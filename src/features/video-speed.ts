@@ -1,6 +1,6 @@
 import type { Feature } from '@/core/feature'
 import { el } from '@zero-dependency/dom'
-import { defineToggle } from '@/core/feature'
+import { defineToggle, settingsSection } from '@/core/feature'
 import { defaultSettings, getSettings, setSetting, settingKey } from '@/core/settings-store'
 import { withStyle } from '@/core/with-style'
 import playbackCss from '@/styles/features/playback.scss?inline'
@@ -50,6 +50,10 @@ function choose(speed: number) {
 
 export const videoSpeed: Feature = defineToggle({
   id: toggleId.playback,
+  place: {
+    section: settingsSection.media,
+    order: 2,
+  },
   title: 'Скорость видео',
   description: `В панели плеера появляется меню скорости: от замедления x${slowestSpeed} до ускорения x${fastestSpeed}.`,
   start: withStyle(playbackStyleId, playbackCss, (ctx) => {

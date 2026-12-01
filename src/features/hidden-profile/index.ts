@@ -1,5 +1,5 @@
 import type { Feature } from '@/core/feature'
-import { defineToggle } from '@/core/feature'
+import { defineToggle, settingsSection } from '@/core/feature'
 import { baseUrl, pathAt, pathIndex } from '@/core/site'
 import { toggleId } from '@/types/toggles'
 import {
@@ -67,6 +67,10 @@ function clearProfile() {
 
 export const hiddenProfile: Feature = defineToggle({
   id: toggleId.profileBypass,
+  place: {
+    section: settingsSection.content,
+    order: 4,
+  },
   title: 'Просмотр заблокированных и удаленных профилей',
   description: 'Если пользователь добавил вас в черный список, на его странице появляется карточка, разделы и подарки. У заблокированного или удаленного аккаунта остается список разделов, которые еще открываются, в том числе на странице анкеты.',
   start: (ctx) => {

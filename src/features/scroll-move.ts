@@ -1,6 +1,6 @@
 import type { Feature } from '@/core/feature'
 import { byId } from '@/core/dom'
-import { defineToggle } from '@/core/feature'
+import { defineToggle, settingsSection } from '@/core/feature'
 import { withStyle } from '@/core/with-style'
 import scrollCss from '@/styles/features/scroll.scss?inline'
 import { toggleId } from '@/types/toggles'
@@ -26,6 +26,10 @@ function placeRight() {
 
 export const scrollMove: Feature = defineToggle({
   id: toggleId.scroll,
+  place: {
+    section: settingsSection.interface,
+    order: 2,
+  },
   title: 'Прокрутка страницы справа',
   description: 'Перемещает полосу автоскролла на правую сторону.',
   desktopOnly: true,

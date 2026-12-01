@@ -2,15 +2,15 @@ import type { Bookmarks, UserAnketa } from './types'
 import type { Feature } from '@/core/feature'
 import type { HttpResponse } from '@/core/http'
 import { el } from '@zero-dependency/dom'
-import { defineToggle } from '@/core/feature'
+import { defineToggle, settingsSection } from '@/core/feature'
 import { http, httpStatus } from '@/core/http'
 import { log } from '@/core/log'
 import { modalConfirm } from '@/core/modals'
 import { baseUrl, pathAt, pathIndex, session, siteUrl } from '@/core/site'
 import { withStyle } from '@/core/with-style'
-import { isClosedAccount } from '@/features/hidden-profile/links'
 import favoriteCss from '@/styles/features/favorite.scss?inline'
 import { toggleId } from '@/types/toggles'
+import { isClosedAccount } from '../hidden-profile/links'
 
 interface BookmarkAction {
   redirect?: string
@@ -62,6 +62,10 @@ function isProfile(section: string | undefined, page: string | undefined) {
 
 export const favoriteUser: Feature = defineToggle({
   id: toggleId.favorite,
+  place: {
+    section: settingsSection.content,
+    order: 3,
+  },
   title: 'Кнопка добавления профиля в закладки',
   description: 'На странице пользователя появляется кнопка «В закладки». Повторное нажатие убирает этого пользователя из закладок.',
   start: withStyle(favoriteStyleId, favoriteCss, (ctx) => {

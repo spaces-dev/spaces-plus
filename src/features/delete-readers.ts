@@ -2,7 +2,7 @@ import type { Feature } from '@/core/feature'
 import { el } from '@zero-dependency/dom'
 import { pluralize } from '@zero-dependency/utils'
 import { onSiteChange, setChecked, siteCheckbox } from '@/core/checkbox'
-import { defineToggle } from '@/core/feature'
+import { defineToggle, settingsSection } from '@/core/feature'
 import { http } from '@/core/http'
 import { log } from '@/core/log'
 import { modalConfirm } from '@/core/modals'
@@ -35,14 +35,19 @@ function writeSelected(selected: Set<string>) {
   sessionStorage.setItem(selectedKey, JSON.stringify([...selected]))
 }
 
-export function clearReaderSelection() {
+function clearReaderSelection() {
   sessionStorage.removeItem(selectedKey)
 }
 
 export const deleteReaders: Feature = defineToggle({
   id: toggleId.readers,
+  place: {
+    section: settingsSection.content,
+    order: 1,
+  },
   title: 'Пакетное удаление читателей',
   description: 'Функция позволяет удалять сразу несколько читателей.',
+  reset: clearReaderSelection,
   start: withStyle(readersStyleId, readersCss, (ctx) => {
     const stop = ctx.onDom(() => {
       if (pathAt() !== readersPage || document.getElementById(readersToolsId)) return

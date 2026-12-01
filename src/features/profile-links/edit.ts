@@ -1,6 +1,7 @@
 import type { SectionBlock } from './list'
 import { el } from '@zero-dependency/dom'
 import { onSiteChange, setChecked, siteCheckbox } from '@/core/checkbox'
+import { pageWindow as hostWindow } from '@/core/site'
 
 const sortRootId = 'SP_SECTIONS_SORT'
 const sortEvent = 'sp-sorted'
@@ -60,12 +61,7 @@ let bridgeReady: Promise<SortBridge | null> | null = null
 let state: EditorState | null = null
 
 function pageWindow(): SortPage {
-  try {
-    if (typeof unsafeWindow !== 'undefined' && unsafeWindow) return unsafeWindow as SortPage
-  } catch {
-    // Userscript-менеджер отдаёт unsafeWindow только при наличии grant.
-  }
-  return window
+  return hostWindow() as SortPage
 }
 
 function installBridge() {

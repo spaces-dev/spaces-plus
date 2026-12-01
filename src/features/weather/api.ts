@@ -3,11 +3,15 @@ import { byId } from '@/core/dom'
 import { http, httpStatus } from '@/core/http'
 import { log } from '@/core/log'
 import { closable, modalMessage, notice } from '@/core/modals'
-import { cookies, getSettings, setSetting, settingKey, storageKey } from '@/core/settings-store'
+import { getSettings, setSetting, settingKey } from '@/core/settings-store'
+import { pageWindow } from '@/core/site'
+import { jsonCookie } from '@/core/site-cookie'
 import { cityInputId, loadingCity, openWeather, weatherWidgetId } from './constants'
 
 export const unixTime = () => Math.round(Date.now() / 1000)
 
+const weatherCookie = 'SP_WEATHER'
+const weatherCache = jsonCookie<{ [weatherCookie]: WeatherPayload }>()
 const geoSkipKey = 'SP_GEO_SKIP'
 const geoTimeout = 10_000
 const geoMaxAge = 30 * 60 * 1000
@@ -24,9 +28,9 @@ export function bindWeatherWidget(paint: () => void) {
 }
 
 export function readWeatherCache(): WeatherPayload | undefined {
-  const data = cookies.get(storageKey.weather)
+  const data = weatherCache.get(weatherCookie)
   if (!data || typeof data !== 'object') return
-  return data as WeatherPayload
+  return data
 }
 
 function weatherQuery(coords?: GeoPoint) {
@@ -37,11 +41,7 @@ function weatherQuery(coords?: GeoPoint) {
 }
 
 function pageGeolocation() {
-  try {
-    return unsafeWindow.navigator.geolocation ?? navigator.geolocation
-  } catch {
-    return navigator.geolocation
-  }
+  return pageWindow().navigator.geolocation ?? navigator.geolocation
 }
 
 function readPosition() {
@@ -59,7 +59,8 @@ function readPosition() {
 
 export const geoPromptSkipped = () => sessionStorage.getItem(geoSkipKey) !== null
 
-export function clearGeoPromptSkip() {
+export function resetWeather() {
+  weatherCache.remove(weatherCookie)
   sessionStorage.removeItem(geoSkipKey)
 }
 
@@ -96,8 +97,8 @@ export async function getWeather(coords?: GeoPoint) {
     }
     byId(weatherWidgetId)?.remove()
     setSetting(settingKey.weatherCity, json.name)
-    getSettings().weatherSet.time = unixTime()
-    cookies.set(storageKey.weather, json)
+    setSetting(settingKey.weatherTime, unixTime())
+    weatherCache.set(weatherCookie, json)
     paintWidget()
   } catch (error) {
     log.error('openweathermap', error)

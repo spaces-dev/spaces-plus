@@ -1,5 +1,5 @@
 import type { Feature } from '@/core/feature'
-import { defineToggle } from '@/core/feature'
+import { defineToggle, settingsSection } from '@/core/feature'
 import { toggleId } from '@/types/toggles'
 
 const mark = 'data-sp-old-header'
@@ -41,6 +41,10 @@ function swap(remember: boolean) {
 
 export const oldHeader: Feature = defineToggle({
   id: toggleId.oldHeader,
+  place: {
+    section: settingsSection.interface,
+    order: 0,
+  },
   title: 'Старое расположение кнопок почты и ленты в шапке',
   description: 'Функция меняет кнопку почты и ленты местами, как было раньше.',
   start: (ctx) => {

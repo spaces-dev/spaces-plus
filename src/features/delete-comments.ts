@@ -2,7 +2,7 @@ import type { Feature } from '@/core/feature'
 import { el } from '@zero-dependency/dom'
 import { pluralize } from '@zero-dependency/utils'
 import { setChecked, siteCheckbox } from '@/core/checkbox'
-import { defineToggle } from '@/core/feature'
+import { defineToggle, settingsSection } from '@/core/feature'
 import { log } from '@/core/log'
 import { modalConfirm } from '@/core/modals'
 import { anchoredHref, siteApi, siteApiError, siteTabId, siteUrl } from '@/core/site'
@@ -69,6 +69,10 @@ function commentPayload(root: HTMLElement, href: string) {
 
 export const deleteComments: Feature = defineToggle({
   id: toggleId.comments,
+  place: {
+    section: settingsSection.content,
+    order: 0,
+  },
   title: 'Пакетное удаление комментариев',
   description: 'Функция будет полезна тем, кто часто удаляет много комментариев. Работает там, где у вас есть возможность удалять комментарии: свой блог или гостевая.',
   start: withStyle(commentsStyleId, commentsCss, (ctx) => {
