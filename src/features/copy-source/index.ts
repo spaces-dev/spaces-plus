@@ -21,15 +21,21 @@ function nextPanelId() {
   return `sp-copy-${panelSerial}`
 }
 
-function showCopied(label: HTMLElement) {
+const failedLabel = 'Не удалось скопировать'
+
+function flashLabel(label: HTMLElement, text: string) {
   const pending = copiedFor.get(label)
   if (pending) window.clearTimeout(pending)
-  label.textContent = copiedLabel
+  label.textContent = text
   const timer = window.setTimeout(() => {
     label.textContent = copyLabel
     copiedFor.delete(label)
   }, copiedMs)
   copiedFor.set(label, timer)
+}
+
+function showCopied(label: HTMLElement) {
+  flashLabel(label, copiedLabel)
 }
 
 async function writeSource(label: HTMLElement, value: string) {
@@ -39,6 +45,7 @@ async function writeSource(label: HTMLElement, value: string) {
     return true
   } catch (error) {
     log.error('copy-source', error)
+    flashLabel(label, failedLabel)
     return false
   }
 }

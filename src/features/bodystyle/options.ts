@@ -81,10 +81,10 @@ function imageField() {
   return el('div', {
     style: { padding: '15px' },
   }, el('div', { className: 'text-input__wrap' }, [
-    el('label', {
-      className: 'label',
-      innerHTML: 'Ссылка на изображение:<div class="label__desc">.jpg или .png</div>',
-    }),
+    el('label', { className: 'label', htmlFor: bodyDom.imageInput }, [
+      'Ссылка на изображение:',
+      el('div', { className: 'label__desc', textContent: '.jpg или .png' }),
+    ]),
     field,
   ]))
 }
@@ -135,9 +135,14 @@ function showImages() {
     const image = el('img', {
       className: 'preview s201_200',
       src: `${assetOrigin}/backgrounds/${file}`,
-      style: { cursor: 'pointer' },
+      alt: file,
     })
-    image.onclick = () => {
+    const pick = el('button', {
+      type: 'button',
+      className: 'sp-bg-pick',
+    }, image)
+    pick.setAttribute('aria-label', `Фон ${file}`)
+    pick.addEventListener('click', () => {
       const field = byId<HTMLInputElement>(bodyDom.imageInput)
       if (field) {
         field.value = image.src
@@ -145,8 +150,8 @@ function showImages() {
       }
       setSetting(settingKey.backgroundUrl, image.src)
       applyBodyStyle()
-    }
-    gallery.append(el('div', { className: 'js-file_item tiled_item tiled_item-200' }, el('div', { className: 'tiled_inner t_center relative' }, el('span', { className: 'relative sp_bg-items' }, el('div', { className: 'tiled-preview border' }, image)))))
+    })
+    gallery.append(el('div', { className: 'js-file_item tiled_item tiled_item-200' }, el('div', { className: 'tiled_inner t_center relative' }, el('span', { className: 'relative sp_bg-items' }, el('div', { className: 'tiled-preview border' }, pick)))))
   }
 
   wrap.append(gallery)
@@ -200,10 +205,12 @@ function showColors() {
   const swatches = el('div', { className: 'stnd-block' })
   for (const row of palette) {
     for (const color of row) {
-      const swatch = el('div', {
+      const swatch = el('button', {
+        type: 'button',
         className: 'js-bb_color toolbar-color pointer',
         style: { backgroundColor: color },
       })
+      swatch.setAttribute('aria-label', color)
       swatch.dataset.tag = 'fon'
       swatch.dataset.val = color
       swatches.append(swatch)

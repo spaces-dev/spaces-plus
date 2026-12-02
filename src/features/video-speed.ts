@@ -129,6 +129,44 @@ export const videoSpeed: Feature = defineToggle({
         className: 'vjs-menu-button vjs-menu-button-popup vjs-control vjs-button sp-playback',
       }, [toggle, menu])
 
+      const radios = () => [...menu.querySelectorAll<HTMLElement>('[role="menuitemradio"]')]
+
+      const focusRadio = (index: number) => {
+        const items = radios()
+        if (!items.length) return
+        const next = (index + items.length) % items.length
+        items[next]?.focus()
+      }
+
+      root.addEventListener('keydown', (event) => {
+        if (!menu.classList.contains('vjs-lock-showing')) return
+        const items = radios()
+        const current = items.findIndex(item => item === document.activeElement)
+        if (event.key === 'ArrowDown') {
+          event.preventDefault()
+          event.stopPropagation()
+          focusRadio(current < 0 ? 0 : current + 1)
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault()
+          event.stopPropagation()
+          focusRadio(current < 0 ? items.length - 1 : current - 1)
+        } else if (event.key === 'Home') {
+          event.preventDefault()
+          event.stopPropagation()
+          focusRadio(0)
+        } else if (event.key === 'End') {
+          event.preventDefault()
+          event.stopPropagation()
+          focusRadio(items.length - 1)
+        } else if (event.key === 'Enter' || event.key === ' ') {
+          const focused = items[current]
+          if (!focused) return
+          event.preventDefault()
+          event.stopPropagation()
+          focused.click()
+        }
+      })
+
       toggle.addEventListener('click', (event) => {
         event.preventDefault()
         event.stopPropagation()
@@ -137,6 +175,8 @@ export const videoSpeed: Feature = defineToggle({
         if (open) return
         menu.classList.add('vjs-lock-showing')
         toggle.setAttribute('aria-expanded', 'true')
+        const selected = menu.querySelector<HTMLElement>('[aria-checked="true"]') ?? menu.querySelector<HTMLElement>('[role="menuitemradio"]')
+        selected?.focus()
       })
 
       const anchor = bar.querySelector('.vjs-quality-selector, .vjs-picture-in-picture-control, .vjs-fullscreen-control')

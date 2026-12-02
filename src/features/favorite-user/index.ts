@@ -5,7 +5,7 @@ import { el } from '@zero-dependency/dom'
 import { defineToggle, settingsSection } from '@/core/feature'
 import { http, httpStatus } from '@/core/http'
 import { log } from '@/core/log'
-import { modalConfirm } from '@/core/modals'
+import { modalConfirm, modalMessage, notice } from '@/core/modals'
 import { baseUrl, pathAt, pathIndex, session, siteUrl } from '@/core/site'
 import { withStyle } from '@/core/with-style'
 import favoriteCss from '@/styles/features/favorite.scss?inline'
@@ -45,6 +45,12 @@ async function deletionUrl(id: string) {
 
 function accepted(response: HttpResponse<BookmarkAction>) {
   return Boolean(response.parsedBody?.redirect) || response.status === httpStatus.ok
+}
+
+function paintBookmarkFailure(cell: HTMLElement) {
+  const text = cell.querySelector('.js-text')
+  if (text) text.textContent = 'Не удалось проверить закладки'
+  cell.classList.remove('list-link_disabled')
 }
 
 function paint(link: HTMLAnchorElement, saved: boolean) {
@@ -106,7 +112,7 @@ export const favoriteUser: Feature = defineToggle({
         const user = response.parsedBody?.user_widget
         log.info(`Получение профиля пользователя "${nickname}"`, response)
         if (!user) {
-          cell.style.display = 'none'
+          paintBookmarkFailure(cell)
           return
         }
 
@@ -134,7 +140,7 @@ export const favoriteUser: Feature = defineToggle({
             ? `Вы действительно хотите удалить пользователя <b>${user.name}</b> из закладок?`
             : `Добавить пользователя <b>${user.name}</b> в закладки?`
 
-          modalConfirm(question, false, async () => {
+          modalConfirm(question, { accept: saved ? 'Убрать' : 'Добавить' }, async () => {
             if (pending) return
             pending = true
             try {
@@ -147,6 +153,7 @@ export const favoriteUser: Feature = defineToggle({
 
               if (!accepted(result)) {
                 log.error(saved ? 'bookmarks/remove' : 'bookmarks/add', result)
+                modalMessage('Закладки', 'Не удалось изменить закладки.', notice)
                 return
               }
 
@@ -155,6 +162,7 @@ export const favoriteUser: Feature = defineToggle({
               else log.info(saved ? 'Убрали из закладок' : 'Добавили в закладки', result)
             } catch (error) {
               log.error('favorite', error)
+              modalMessage('Закладки', 'Не удалось изменить закладки.', notice)
             } finally {
               pending = false
             }
@@ -167,6 +175,7 @@ export const favoriteUser: Feature = defineToggle({
         cell.append(link)
       }).catch((error) => {
         log.error('favorite', error)
+        paintBookmarkFailure(cell)
       })
     })
     return stop

@@ -187,7 +187,7 @@ describe('copy source controls', () => {
     })
     await Promise.resolve()
     expect(closed).not.toHaveBeenCalled()
-    expect(panel?.querySelector('.js-text')?.textContent).toBe('Скопировать')
+    expect(panel?.querySelector('.js-text')?.textContent).toBe('Не удалось скопировать')
     vi.unstubAllGlobals()
   })
 

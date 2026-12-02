@@ -162,7 +162,7 @@ function renderRecent(body: Element) {
   clear.addEventListener('click', (event) => {
     event.preventDefault()
     event.stopPropagation()
-    modalConfirm('Вы действительно хотите очистить ранее использованные смайлики?', true, clearSmiles)
+    modalConfirm('Вы действительно хотите очистить ранее использованные смайлики?', { accept: 'Очистить', warn: true }, clearSmiles)
   })
 
   const cell = gridCell(entries)

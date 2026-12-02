@@ -1,4 +1,5 @@
-import { attentionTitle, modalMessage, notice, removeAlert } from '@/core/modals'
+import { log } from '@/core/log'
+import { attentionTitle, closable, modalMessage, modalProgress, notice } from '@/core/modals'
 
 export const listButtonClass = 'user__tools-link table__cell sp_btn-list'
 export const okIcon = 'ico_ok_blue'
@@ -6,7 +7,6 @@ export const removeIcon = 'ico_remove_red'
 
 const selectAllLabel = 'Выбрать все'
 const clearMarksLabel = 'Снять отметки'
-const deleteWaitMarkup = 'Подождите немного... <span style="padding-right: 10px" class="ico ico_spinner"></span>'
 
 export const chooseCaption = (allChecked: boolean) => allChecked ? clearMarksLabel : selectAllLabel
 
@@ -29,17 +29,38 @@ export function warnNothingSelected(phrase: string) {
   modalMessage(attentionTitle, `Отметьте галочкой ${phrase}, и попробуйте еще раз`, notice)
 }
 
-export async function runDeleteQueue<T>(items: readonly T[], word: (count: number) => string, remove: (item: T) => Promise<void>) {
+const deleteStatus = (left: number, total: number, word: (count: number) => string) => `Осталось удалить ${left} из ${total} ${word(left)}`
+
+export async function runDeleteQueue<T>(items: readonly T[], word: (count: number) => string, remove: (item: T) => Promise<boolean | void>) {
   const total = items.length
   let left = total
+  let failed = 0
+  let stopped = false
+  const progress = modalProgress(deleteStatus(left, total, word), () => {
+    stopped = true
+  })
+
   try {
     for (const item of items) {
-      modalMessage(`Осталось удалить ${left} из ${total} ${word(left)}`, deleteWaitMarkup)
+      if (stopped) break
+      try {
+        const ok = await remove(item)
+        if (ok === false) failed += 1
+      } catch (error) {
+        failed += 1
+        log.error('delete', error)
+      }
       left -= 1
-      await remove(item)
+      if (stopped || left <= 0) break
+      progress.update(deleteStatus(left, total, word))
     }
   } finally {
-    removeAlert()
-    for (const dialog of document.querySelectorAll('.sp-dialog')) dialog.remove()
+    progress.close()
   }
+
+  if (failed > 0) {
+    modalMessage('Удаление', `Не удалось удалить ${failed} из ${total} ${word(total)}.`, closable)
+  }
+
+  return { failed, stopped }
 }

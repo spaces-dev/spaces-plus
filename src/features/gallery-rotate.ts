@@ -124,14 +124,16 @@ export const galleryRotate: Feature = defineToggle({
       }
       if (existing) return
 
-      const button = el('a', {
+      const button = el('button', {
+        type: 'button',
         className: 'gallery__tools_button',
         id: rotateId,
         title: 'Повернуть',
       }, el('span', { className: 'js-ico ico sp-ico-rotate' }))
-      button.onclick = () => {
+      button.setAttribute('aria-label', 'Повернуть')
+      button.addEventListener('click', () => {
         const current = document.getElementById(containerId)
-        if (!(current instanceof HTMLElement) || galleryShowsVideo()) return false
+        if (!(current instanceof HTMLElement) || galleryShowsVideo()) return
         const angle = nextAngle(getSettings().angle)
         setSetting(settingKey.angle, angle)
         applyAngle(current, angle, true)
@@ -141,8 +143,7 @@ export const galleryRotate: Feature = defineToggle({
           current.classList.remove('sp-rotate-anim')
         }
         current.addEventListener('transitionend', finish)
-        return false
-      }
+      })
       download.after(button)
     })
 

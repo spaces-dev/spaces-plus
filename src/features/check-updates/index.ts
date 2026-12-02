@@ -30,22 +30,24 @@ export const checkUpdates: Feature = {
       modalMessage(
         `Доступна новая версия Spaces Plus ${escapeHtml(latest.version)}`,
         `<div class="pad_t_a"></div>${renderSections(latest.sections)}<div id="${updaterId}" class="pad_t_a"><a class="btn btn_green btn_input" href="${cacheBust(pkgScript.file)}">Обновить</a></div>`,
-        closable,
+        {
+          ...closable,
+          onShow: (container) => {
+            const buttons = container.querySelector<HTMLElement>(`#${updaterId}`)
+            if (!buttons) return
+            const hide = el('button', {
+              type: 'button',
+              className: quietButtonClass,
+              textContent: 'Больше не показывать',
+            })
+            hide.addEventListener('click', () => {
+              setSetting(settingKey.seenVersion, latest.version)
+              removeAlert()
+            })
+            buttons.append(hide)
+          },
+        },
       )
-
-      const buttons = document.getElementById(updaterId)
-      if (!buttons) return
-      const hide = el('a', {
-        href: '#',
-        className: quietButtonClass,
-        innerHTML: 'Больше не показывать',
-      })
-      hide.onclick = () => {
-        setSetting(settingKey.seenVersion, latest.version)
-        removeAlert()
-        return false
-      }
-      buttons.append(hide)
     }).catch((error) => {
       log.error('check-updates', error)
     })

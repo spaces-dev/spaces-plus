@@ -107,14 +107,15 @@ export const deleteReaders: Feature = defineToggle({
           return
         }
 
-        modalConfirm(`Вы действительно хотите удалить ${readers.length} ${readerWord(readers.length)}?`, true, async () => {
-          await runDeleteQueue(readers, readerWord, async (reader) => {
+        modalConfirm(`Вы действительно хотите удалить ${readers.length} ${readerWord(readers.length)}?`, { accept: 'Удалить', warn: true }, async () => {
+          const outcome = await runDeleteQueue(readers, readerWord, async (reader) => {
             const response = await http(`${baseUrl}${readerDeletePath}?user=${reader}`, {
               method: 'POST',
               body: `&CK=${session.ck}&cfms=Удалить`,
             })
             log.info('Удалили читателя', response)
           })
+          if (outcome.stopped || outcome.failed > 0) return
           sessionStorage.removeItem(selectedKey)
           location.reload()
         })

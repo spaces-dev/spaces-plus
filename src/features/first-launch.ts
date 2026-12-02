@@ -2,7 +2,6 @@ import type { Feature } from '@/core/feature'
 import { el } from '@zero-dependency/dom'
 import { log } from '@/core/log'
 import {
-  alertContentSelector,
   closable,
   modalMessage,
   quietButtonClass,
@@ -23,26 +22,29 @@ export const firstLaunch: Feature = {
     try {
       if (launch.get(launchCookie) !== null) return
 
+      const href = plusSettingsUrl()
       modalMessage(
         'Спасибо за установку Spaces Plus',
         `<b style="color: ${warnColor}">ВНИМАНИЕ!</b></br></br>Во избежание подделок, которые могут воровать пароли пользователей, скрипт скачивать только с официального <a href="${officialSite}" target="_blank">сайта</a></br></br>С вопросами по использованию скрипта пишите в сообщество <a href="${communityUrl()}" target="_blank">Spaces Plus</a></br></br>`,
-        closable,
+        {
+          ...closable,
+          onShow: (container) => {
+            const pad = el('div', { className: 'pad_t_a' })
+            const button = el('a', {
+              href,
+              className: quietButtonClass,
+              textContent: 'Перейти к настройкам',
+            })
+            button.addEventListener('click', (event) => {
+              event.preventDefault()
+              location.assign(href)
+            })
+            pad.append(button)
+            container.querySelector('.content-item3')?.append(pad)
+            launch.set(launchCookie, '1')
+          },
+        },
       )
-
-      const href = plusSettingsUrl()
-      const pad = el('div', { className: 'pad_t_a' })
-      const button = el('a', {
-        href,
-        className: quietButtonClass,
-        innerHTML: 'Перейти к настройкам',
-      })
-      button.addEventListener('click', (event) => {
-        event.preventDefault()
-        location.assign(href)
-      })
-      pad.append(button)
-      document.querySelector(alertContentSelector)?.append(pad)
-      launch.set(launchCookie, '1')
     } catch (error) {
       log.error('first-launch', error)
     }

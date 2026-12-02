@@ -34,7 +34,7 @@ function onLabelClick(event: Event) {
 
   const target = event.target
   const element = target instanceof Element ? target : null
-  if (element?.closest('a')) return
+  if (element?.closest('a, button')) return
 
   event.preventDefault()
   event.stopPropagation()

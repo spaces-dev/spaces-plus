@@ -102,6 +102,7 @@ export async function getWeather(coords?: GeoPoint) {
     paintWidget()
   } catch (error) {
     log.error('openweathermap', error)
+    modalMessage('Виджет погоды', 'Не удалось получить погоду. Проверьте сеть и API-ключ.', notice)
   }
 }
 

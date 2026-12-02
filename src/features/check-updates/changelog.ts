@@ -87,16 +87,31 @@ export async function renderChangelog(target: Element) {
   const preloader = el('div', {
     className: 't_center',
     id: 'SP_JSON_PRELOADER',
-    innerHTML: `<img src="${location.protocol}//spac.me/i/preloader.gif">`,
-  })
+  }, el('img', {
+    src: `${location.protocol}//spac.me/i/preloader.gif`,
+    alt: '',
+  }))
   const wrap = el('div', { className: 'wbg error__item_wrapper sp_plus_c_wrap' }, [
     el('div', { className: 'js-input_error_wrap' }, pad),
     preloader,
   ])
   target.append(wrap)
 
-  const json = await loadUpdates()
-  if (!json) return
+  let json: Awaited<ReturnType<typeof loadUpdates>>
+  try {
+    json = await loadUpdates()
+  } catch (error) {
+    log.error('changelog', error)
+    json = undefined
+  }
+  preloader.remove()
+  if (!json) {
+    pad.append(el('p', {
+      className: 'grey',
+      textContent: 'Не удалось загрузить историю обновлений.',
+    }))
+    return
+  }
 
   for (const entry of json.releases) {
     const version = el('span', {
@@ -130,6 +145,4 @@ export async function renderChangelog(target: Element) {
       }),
     )
   }
-
-  preloader.remove()
 }

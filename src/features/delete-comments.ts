@@ -134,18 +134,20 @@ export const deleteComments: Feature = defineToggle({
           return false
         }
 
-        modalConfirm(`Вы действительно хотите удалить ${pending.length} ${commentWord(pending.length)}?`, true, async () => {
+        modalConfirm(`Вы действительно хотите удалить ${pending.length} ${commentWord(pending.length)}?`, { accept: 'Удалить', warn: true }, async () => {
           await runDeleteQueue(pending, commentWord, async ({ root, href }) => {
             try {
               const result = await siteApi('comments.delete', commentPayload(root, href))
               if (Number(result.code) !== 0) {
                 log.error('comments', siteApiError(result))
-                return
+                return false
               }
               root.remove()
               log.info('Удалил комментарий', commentId(root))
+              return true
             } catch (error) {
               log.error('comments', error)
+              return false
             }
           })
         })

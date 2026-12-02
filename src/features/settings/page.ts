@@ -125,14 +125,17 @@ function appendFeature(feature: Feature, target: HTMLElement) {
 
   label.append(feature.title ?? '')
   if (feature.description) {
-    const info = el('a', {
-      href: '#',
+    const info = el('button', {
+      type: 'button',
       className: 'ico ico_question sp_info-btn',
+      title: 'О функции',
     })
-    info.onclick = () => {
+    info.setAttribute('aria-label', 'О функции')
+    info.addEventListener('click', (event) => {
+      event.preventDefault()
+      event.stopPropagation()
       modalMessage(feature.title ?? '', feature.description ?? '', closable)
-      return false
-    }
+    })
     label.append(info)
   }
 
@@ -147,10 +150,30 @@ interface Subview {
   render: (area: HTMLElement) => void
 }
 
+function settingsView() {
+  if (queryFlag(plusSettingsFlag) !== '1') return ''
+  if (queryFlag(backupFlag) === '1') return backupFlag
+  if (queryFlag(changelogFlag) === '1') return changelogFlag
+  return 'main'
+}
+
+function markSettingsView(name: string) {
+  const root = byId(settingsDom.main)
+  if (root) root.dataset.spView = name
+}
+
+function reloadIfViewDrifted() {
+  const root = byId(settingsDom.main)
+  if (!root) return
+  if ((root.dataset.spView ?? '') === settingsView()) return
+  location.reload()
+}
+
 function openSubview({ title, flag, href, render }: Subview) {
   return () => {
     hideExtraCards()
     paintHeader(title, title)
+    markSettingsView(flag)
     if (queryFlag(flag) !== '1') {
       document.title = subviewTitle(title)
       history.pushState({ [plusSettingsFlag]: '1', [flag]: '1' }, document.title, href)
@@ -231,6 +254,7 @@ function openSettings(features: Feature[]) {
     <div id="${settingsDom.about}"></div>
     <a id="${settingsDom.back}" href="${siteSettingsUrl()}?" class="link-return full_link"><span class="ico ico_arr_small_left_darkblue"></span> Назад</a>
   `
+  markSettingsView(settingsView())
 
   const area = byId(settingsDom.area)
   if (!area) return
@@ -290,7 +314,7 @@ function openSettings(features: Feature[]) {
     innerHTML: '<span class="ico ico_alert_red mr-14"></span><span class="red">Сброс настроек</span>',
   })
   reset.onclick = () => {
-    modalConfirm('Вы действительно хотите полностью сбросить настройки?', true, () => {
+    modalConfirm('Вы действительно хотите полностью сбросить настройки?', { accept: 'Сбросить', warn: true }, () => {
       resetInstalledState(features)
       location.reload()
     })
@@ -312,6 +336,7 @@ export function createSettingsPage(features: Feature[]): Feature {
     id: 'settings-page',
     core: true,
     start: (ctx) => {
+      window.addEventListener('popstate', reloadIfViewDrifted)
       const stop = ctx.onDom(() => {
         if (!byId(settingsDom.main)) removeStyle(settingsDom.style)
         if (pathAt() !== settingsPath || byId(settingsDom.link)) return
@@ -336,6 +361,7 @@ export function createSettingsPage(features: Feature[]): Feature {
         if (queryFlag(changelogFlag)) byId<HTMLAnchorElement>(changelogFlag)?.click()
       })
       return () => {
+        window.removeEventListener('popstate', reloadIfViewDrifted)
         stop()
         removeStyle(settingsDom.style)
       }

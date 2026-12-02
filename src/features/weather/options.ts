@@ -31,25 +31,36 @@ export function renderWeatherOptions(anchor: HTMLElement) {
     if (getSettings().weatherSet.city === null) detectCity()
 
     const { weatherSet } = getSettings()
+    const weatherKeyId = 'SP-WEATHER-KEY'
     const apiKey = el('input', {
       type: 'password',
       className: 'text-input',
+      id: weatherKeyId,
       name: 'sp-weather-key',
       size: 32,
       value: weatherSet.key,
       autocomplete: 'new-password',
       style: { marginBottom: fieldGap },
     })
+    const keyError = el('div', {
+      className: 'label__desc',
+      textContent: 'Ключ должен состоять из 32 символов.',
+    })
     const markApiKey = () => {
-      markInvalid(apiKey, !apiKeyPattern.test(apiKey.value))
+      const invalid = !apiKeyPattern.test(apiKey.value)
+      markInvalid(apiKey, invalid)
+      keyError.hidden = !invalid
     }
-    apiKey.oninput = markApiKey
-    onEnter(apiKey, () => {
+    const saveKey = () => {
       markApiKey()
       if (!apiKeyPattern.test(apiKey.value)) return
+      if (apiKey.value === getSettings().weatherSet.key) return
       setSetting(settingKey.weatherKey, apiKey.value)
       getWeather()
-    })
+    }
+    apiKey.oninput = markApiKey
+    apiKey.addEventListener('blur', saveKey)
+    onEnter(apiKey, saveKey)
     markApiKey()
 
     const waitingForCity = weatherSet.city === null && !geoPromptSkipped()
@@ -63,28 +74,40 @@ export function renderWeatherOptions(anchor: HTMLElement) {
       autocomplete: 'off',
       style: { marginBottom: fieldGap },
     })
+    const cityError = el('div', {
+      className: 'label__desc',
+      textContent: 'Введите название города.',
+    })
     const markCity = () => {
       if (city.value === loadingCity) {
         markInvalid(city, false)
+        cityError.hidden = true
         return
       }
       const name = city.value.trim()
-      markInvalid(city, !cityPattern.test(name))
+      const invalid = !cityPattern.test(name)
+      markInvalid(city, invalid)
+      cityError.hidden = !invalid
     }
-    city.oninput = markCity
-    onEnter(city, () => {
+    const saveCity = () => {
       if (city.value === loadingCity) return
       city.value = city.value.trim()
       markCity()
       if (isInvalid(city)) return
+      if (city.value === (getSettings().weatherSet.city ?? '')) return
       setSetting(settingKey.weatherCity, city.value)
       getWeather()
-    })
+    }
+    city.oninput = markCity
+    city.addEventListener('blur', saveCity)
+    onEnter(city, saveCity)
     markCity()
 
+    const weatherIntervalId = 'SP-WEATHER-INTERVAL'
     const interval = el('input', {
       type: 'text',
       className: 'text-input',
+      id: weatherIntervalId,
       name: 'sp-weather-interval',
       size: 4,
       maxLength: 3,
@@ -109,20 +132,27 @@ export function renderWeatherOptions(anchor: HTMLElement) {
       id: weatherOptionsId,
       className: 'sp-weather-settings',
     }, [
-      el('label', { className: 'label' }, [
+      el('label', { className: 'label', htmlFor: cityInputId }, [
         'Локация:',
         el('div', { className: 'label__desc' }, detect),
       ]),
       city,
-      el('label', {
-        className: 'label',
-        innerHTML: `API-ключ:<div class="label__desc"><a href="${openWeather.keyUrl}" target="_blank">Получить ключ</a></div>`,
-      }),
+      cityError,
+      el('label', { className: 'label', htmlFor: weatherKeyId }, [
+        'API-ключ:',
+        el('div', { className: 'label__desc' }, el('a', {
+          href: openWeather.keyUrl,
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          textContent: 'Получить ключ',
+        })),
+      ]),
       apiKey,
-      el('label', {
-        className: 'label',
-        innerHTML: `Интервал обновления:<div class="label__desc">от ${intervalRange.min} до ${intervalRange.max} минут</div>`,
-      }),
+      keyError,
+      el('label', { className: 'label', htmlFor: weatherIntervalId }, [
+        'Интервал обновления:',
+        el('div', { className: 'label__desc', textContent: `от ${intervalRange.min} до ${intervalRange.max} минут` }),
+      ]),
       interval,
     ])
   })

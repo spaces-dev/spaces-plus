@@ -30,6 +30,15 @@ function friendsCounter() {
 
 const friendsPanel = () => document.getElementById(friendsPanelId)
 
+const friendsError = 'Не удалось загрузить список'
+
+function showFriendsError(panel: HTMLElement, modern: boolean) {
+  panel.replaceChildren(el('div', {
+    className: modern ? 'sidebar-item' : 'li',
+    textContent: friendsError,
+  }))
+}
+
 function listHint(collapsed: boolean) {
   return collapsed ? 'Показать список' : 'Скрыть список'
 }
@@ -53,7 +62,7 @@ function friendItem(friend: FriendListItem, modern: boolean) {
   }
 
   const legacyAvatar = preview
-    ? `<span class="comm_ava m for_avatar"><img src="${preview}" class="preview s21_20"></span>`
+    ? `<span class="comm_ava m for_avatar"><img src="${preview}" class="preview s21_20" alt=""></span>`
     : ''
   const legacyStatus = status
     ? `<span class="online-status m"><img class="p14 online_status_ico" src="${status}" alt="(ON)"></span>`
@@ -117,7 +126,10 @@ export const friendsOnline: Feature = defineToggle({
         if (ticket !== requestId || !panel.isConnected) return
         const raw = response.parsedBody?.tabbed_panel?.links?.[1]?.content?.list ?? []
         const list = Object.values(raw).filter((friend): friend is FriendListItem => Boolean(friend?.name))
-        if (!list.length) return
+        if (!list.length) {
+          showFriendsError(panel, modern)
+          return
+        }
         const max = Number(getSettings().friendsSet.max) || defaultSettings.friendsSet.max
         panel.replaceChildren()
         for (const friend of list.slice(0, max)) {
@@ -126,6 +138,7 @@ export const friendsOnline: Feature = defineToggle({
         log.info('Панель друзей онлайн', response)
       }).catch((error) => {
         log.error('friendsOn', error)
+        if (panel.isConnected) showFriendsError(panel, modern)
       })
     }
 

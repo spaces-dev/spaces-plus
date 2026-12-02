@@ -1,36 +1,74 @@
 .sp-dialog {
-  &.widgets-group {
+  &[open].widgets-group {
     display: block;
     position: fixed;
+    top: 0;
     right: 0;
     bottom: 0;
     left: 0;
-    z-index: 999999;
-    margin: 0;
+    margin: auto;
+    border: 0;
+    padding: 0;
+    width: min(25rem, calc(100vw - 32px));
+    max-width: 25rem;
+    height: fit-content;
+    max-height: calc(100dvh - 32px);
+    overflow: hidden;
+    color: inherit;
 
-    @media all and (min-width: 900px) {
-      margin: 0 auto;
-      width: 25rem;
-      max-width: 25rem !important;
-    }
-
-    @media all and (min-width: 1024px) {
-      top: 5px;
-      right: auto;
-      bottom: auto;
-      left: 5px;
-      margin: 0;
+    &::backdrop {
+      background: rgb(0 0 0 / 40%);
     }
   }
 
-  &__btn {
-    @media all and (max-width: 329px) {
-      display: none !important;
-    }
+  &[open] &__title {
+    font-weight: 700;
+    font-size: 16px;
+  }
 
-    @media all and (min-width: 1024px) {
-      display: block !important;
-    }
+  &[open] &__text {
+    margin-top: 8px;
+    font-size: 14px;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  &[open] .content-item3 {
+    box-sizing: border-box;
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+  }
+
+  &[open]:has(&__close) .content-item3 {
+    padding-right: 40px;
+  }
+
+  &[open] &__close {
+    display: grid;
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    place-items: center;
+    z-index: 1;
+    cursor: pointer;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    color: inherit;
+    font-weight: 400;
+    font-size: 22px;
+    line-height: 1;
+  }
+
+  &__wait {
+    margin-left: 8px;
   }
 }
 
@@ -70,6 +108,13 @@
     100% {
       opacity: 0;
     }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fadeIn,
+  .fadeOut {
+    animation: none;
   }
 }
 

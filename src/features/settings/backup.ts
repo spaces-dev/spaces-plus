@@ -56,6 +56,14 @@ export function renderBackup(target: Element) {
     })
     target.append(el('div', { style: { padding: '16px 16px 14px 16px' } }, el('div', { className: 'text-input__wrap' }, el('div', { className: 'cl' }, textarea))))
 
+    const replaceSaved = (parsed: unknown) => {
+      modalConfirm('Заменить все настройки этим содержимым?', { accept: 'Заменить', warn: true }, () => {
+        replaceSettings(parsed)
+        textarea.value = format(getSettings())
+        showSaved(true)
+      })
+    }
+
     const apply = el('button', {
       className: 'user__tools-link table__cell sp_btn sp-separator-top',
       style: { borderRight: 'none' },
@@ -63,8 +71,7 @@ export function renderBackup(target: Element) {
     })
     apply.onclick = () => {
       try {
-        replaceSettings(JSON.parse(textarea.value))
-        showSaved(true)
+        replaceSaved(JSON.parse(textarea.value))
       } catch (error) {
         showParseError(error)
       }
@@ -86,10 +93,7 @@ export function renderBackup(target: Element) {
       const reader = new FileReader()
       reader.onload = () => {
         try {
-          const parsed = JSON.parse(String(reader.result))
-          replaceSettings(parsed)
-          textarea.value = format(parsed)
-          showSaved(false)
+          replaceSaved(JSON.parse(String(reader.result)))
         } catch (error) {
           showParseError(error)
         }
@@ -110,15 +114,13 @@ export function renderBackup(target: Element) {
       innerHTML: '<span class="ico ico_upload"></span> Экспорт',
     })
     save.onclick = () => {
-      modalConfirm('Вы уверены, что хотите сохранить файл настроек?', false, () => {
-        const blob = new Blob([format(getSettings())], { type: 'text/plain' })
-        const link = el('a', {
-          href: URL.createObjectURL(blob),
-          download: `${exportPrefix}-${Date.now()}.json`,
-        })
-        link.click()
-        link.remove()
+      const blob = new Blob([format(getSettings())], { type: 'text/plain' })
+      const link = el('a', {
+        href: URL.createObjectURL(blob),
+        download: `${exportPrefix}-${Date.now()}.json`,
       })
+      link.click()
+      link.remove()
     }
 
     const buttons = el('div', {

@@ -63,6 +63,19 @@
   max-width: 100%;
 }
 
+.sp-bg-pick,
+button.js-bb_color {
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.sp-bg-pick {
+  display: block;
+  width: 100%;
+}
+
 #SP_WRAP_COLOR {
   .colorpicker-big {
     max-width: 110px !important;

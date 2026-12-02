@@ -1,3 +1,4 @@
+import type { WeatherPayload } from './types'
 import type { Feature } from '@/core/feature'
 import { el } from '@zero-dependency/dom'
 import { capitalize } from '@zero-dependency/utils'
@@ -24,6 +25,20 @@ import {
   weatherWidgetId,
 } from './constants'
 import { renderWeatherOptions } from './options'
+
+function readingRow(data: WeatherPayload) {
+  if (!data.dt) return ''
+  const when = new Date((data.dt + (data.timezone || 0)) * 1000)
+  const label = when.toLocaleString('ru-RU', {
+    timeZone: 'UTC',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+  return `<tr><td>Замер: </td><td>${label}</td></tr>`
+}
 
 const weatherStyleId = 'SP_STYLE_WEATHER'
 const rightbarId = 'rightbar'
@@ -56,8 +71,9 @@ function renderWidget() {
           <tbody>
             <tr><td>Облачность: </td><td>${data.clouds.all}%</td></tr>
             <tr><td>Влажность: </td><td>${data.main.humidity}%</td></tr>
-            <tr><td>Давление: </td><td>${Math.round(data.main.pressure * hPaToMmHg)}mmHg</td></tr>
-            <tr><td>Ветер: </td><td>${data.wind.speed}m/sec</td></tr>
+            <tr><td>Давление: </td><td>${Math.round(data.main.pressure * hPaToMmHg)} мм рт. ст.</td></tr>
+            <tr><td>Ветер: </td><td>${data.wind.speed} м/с</td></tr>
+            ${readingRow(data)}
           </tbody>
         </table>
       `,
@@ -73,7 +89,7 @@ export const weatherWidget: Feature = defineToggle({
     order: 2,
   },
   title: 'Виджет погоды',
-  description: 'Отображает текущую погоду: температуру, облачность, влажность, давление и ветер.</br></br>Локация и API-ключ сохраняются по Enter. Виджет показывается в правом меню и не работает вместе с функцией «Скрыть правое меню».',
+  description: 'Отображает текущую погоду: температуру, облачность, влажность, давление и ветер.</br></br>Локация и API-ключ сохраняются при выходе из поля или по Enter. Виджет показывается в правом меню и не работает вместе с функцией «Скрыть правое меню».',
   desktopOnly: true,
   optionsId: weatherOptionsId,
   renderOptions: renderWeatherOptions,

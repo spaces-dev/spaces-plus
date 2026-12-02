@@ -9,6 +9,7 @@ export const friendsRange = { min: 1, max: 20 }
 
 export function renderFriendsOptions(anchor: HTMLElement) {
   mountPanel(friendsOptionsId, anchor, () => {
+    const friendsMaxId = 'SP-FRIENDS-MAX'
     const input = numberField({
       value: getSettings().friendsSet.max,
       min: friendsRange.min,
@@ -18,6 +19,7 @@ export function renderFriendsOptions(anchor: HTMLElement) {
         setSetting(settingKey.friendsLimit, next)
       },
     })
+    input.id = friendsMaxId
 
     const expanded = siteCheckbox('sp_friends_expanded', getSettings().friendsSet.expanded)
     expanded.label.append('Всегда держать список развернутым')
@@ -28,10 +30,10 @@ export function renderFriendsOptions(anchor: HTMLElement) {
     return el('div', { id: friendsOptionsId }, [
       expanded.label,
       el('div', { className: 'sp_settings-wrap' }, [
-        el('label', {
-          className: 'label',
-          innerHTML: `Выводить друзей:<div class="label__desc">от ${friendsRange.min} до ${friendsRange.max}</div>`,
-        }),
+        el('label', { className: 'label', htmlFor: friendsMaxId }, [
+          'Выводить друзей:',
+          el('div', { className: 'label__desc', textContent: `от ${friendsRange.min} до ${friendsRange.max}` }),
+        ]),
         input,
       ]),
     ])
