@@ -10,24 +10,19 @@
   transform: rotate(90deg) !important;
 }
 
-#gallery-container.sp-rotate-anim {
-  transition: transform 0.2s ease;
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-}
-
 .js-ico.ico.sp-ico-rotate {
   background-position: -1521px -34px;
 }
 
-button.gallery__tools_button {
-  vertical-align: middle;
-  cursor: pointer;
-  border: 0;
-  background: transparent;
-  padding: 0;
-  color: inherit;
-  font: inherit;
+#gallery-container {
+  position: absolute;
+  inset: 0;
+
+  &.sp-rotate-anim {
+    transition: transform 0.2s ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
 }

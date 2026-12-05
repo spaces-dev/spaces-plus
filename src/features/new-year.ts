@@ -342,7 +342,7 @@ function placePageSnowman() {
   const box = hero.getBoundingClientRect()
   const width = node.offsetWidth || 148
   const height = node.offsetHeight || Math.round(width * snowmanBox.height / snowmanBox.width)
-  node.style.left = `${Math.round(box.right - width - 18)}px`
+  node.style.left = `${Math.round(box.right - width - 54)}px`
   node.style.top = `${Math.round(box.bottom - height - 12)}px`
 }
 
