@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480">
+<rect width="480" height="480" fill="#141820"/>
+<defs>
+<g id="star">
+  <path d="M0-9 2.4-2.6 9-2.2 4 2.2 5.6 8.6 0 5-5.6 8.6-4 2.2-9-2.2-2.4-2.6Z" fill="#e6c56a"/>
+</g>
+<g id="star-dim">
+  <path d="M0-7 1.8-2 7-1.7 3 1.6 4.2 6.6 0 3.8-4.2 6.6-3 1.6-7-1.7-1.8-2Z" fill="#8ea0b3"/>
+</g>
+<g id="tree">
+  <path d="M0-18 8-6H4L13 6H7L16 16H-16L-7 6H-13L-4-6H-8Z" fill="#2f7a52"/>
+  <path d="M0-18 4-6H-4Z" fill="#3f9464"/>
+  <rect x="-2.6" y="16" width="5.2" height="5" rx="0.8" fill="#6b4a28"/>
+  <circle cx="-5" cy="2" r="1.5" fill="#e6c56a"/>
+  <circle cx="5" cy="9" r="1.5" fill="#d45454"/>
+  <circle cy="-3" r="1.4" fill="#f2f6f8"/>
+</g>
+<g id="gift">
+  <rect x="-11" y="-4" width="22" height="15" rx="1.6" fill="#b83b3b"/>
+  <rect x="-11" y="-4" width="22" height="3.2" fill="#e6c56a"/>
+  <rect x="-1.6" y="-4" width="3.2" height="15" fill="#e6c56a"/>
+  <path d="M0-4c-1-6-8-7.5-6.6-2.6 1.2 2.4 4.4 2.6 6.6 2.6z" fill="#e6c56a"/>
+  <path d="M0-4c1-6 8-7.5 6.6-2.6-1.2 2.4-4.4 2.6-6.6 2.6z" fill="#c4a15a"/>
+</g>
+<g id="gift-green">
+  <rect x="-11" y="-4" width="22" height="15" rx="1.6" fill="#2f7a52"/>
+  <rect x="-11" y="-4" width="22" height="3.2" fill="#d45454"/>
+  <rect x="-1.6" y="-4" width="3.2" height="15" fill="#d45454"/>
+  <path d="M0-4c-1-6-8-7.5-6.6-2.6 1.2 2.4 4.4 2.6 6.6 2.6z" fill="#d45454"/>
+  <path d="M0-4c1-6 8-7.5 6.6-2.6-1.2 2.4-4.4 2.6-6.6 2.6z" fill="#c43c3c"/>
+</g>
+</defs>
+<use href="#tree" transform="translate(64 70) scale(1.05)"/>
+<use href="#gift" transform="translate(168 48) rotate(8) scale(0.9)"/>
+<use href="#star" transform="translate(262 62) rotate(12) scale(0.85)"/>
+<use href="#tree" transform="translate(360 78) scale(0.85)"/>
+<use href="#gift-green" transform="translate(452 52) rotate(-6) scale(0.8)"/>
+<use href="#star-dim" transform="translate(108 168) rotate(-8) scale(0.7)"/>
+<use href="#tree" transform="translate(214 176) scale(1.15)"/>
+<use href="#gift" transform="translate(318 150) rotate(10) scale(0.85)"/>
+<use href="#tree" transform="translate(424 184) scale(0.75)"/>
+<use href="#gift-green" transform="translate(52 268) rotate(-8) scale(0.8)"/>
+<use href="#star" transform="translate(156 250) rotate(16) scale(0.9)"/>
+<use href="#tree" transform="translate(262 286) scale(1)"/>
+<use href="#gift" transform="translate(368 248) rotate(4) scale(0.95)"/>
+<use href="#star-dim" transform="translate(456 278) rotate(-12) scale(0.7)"/>
+<use href="#tree" transform="translate(90 372) scale(0.9)"/>
+<use href="#gift-green" transform="translate(196 354) rotate(6) scale(0.85)"/>
+<use href="#star" transform="translate(300 380) rotate(10) scale(0.8)"/>
+<use href="#tree" transform="translate(404 360) scale(1.1)"/>
+<use href="#gift" transform="translate(48 452) rotate(-4) scale(0.75)"/>
+<use href="#star" transform="translate(160 440) rotate(8) scale(0.7)"/>
+<use href="#tree" transform="translate(276 456) scale(0.8)"/>
+<use href="#gift-green" transform="translate(392 444) rotate(6) scale(0.8)"/>
+</svg>

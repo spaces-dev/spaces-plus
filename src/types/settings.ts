@@ -35,6 +35,10 @@ export interface ProfileLinksSet {
   hidden: string[]
 }
 
+export type SeasonEventId = 'halloween' | 'new-year'
+
+export type SeasonChoice = 'auto' | 'off' | SeasonEventId
+
 export interface Settings {
   [toggleId.readers]: boolean
   [toggleId.comments]: boolean
@@ -65,4 +69,5 @@ export interface Settings {
   weatherSet: WeatherSet
   [toggleId.profileLinks]: boolean
   profileLinksSet: ProfileLinksSet
+  seasonEvent: SeasonChoice
 }

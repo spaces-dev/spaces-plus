@@ -1,37 +1,41 @@
-.tiled_item {
-  display: inline-block;
-  vertical-align: top;
-  margin: 0;
-  border: 0;
-  width: 10%;
-
-  img.preview {
-    display: block;
-    width: 100%;
-  }
-
-  .preview.s201_200 {
-    max-height: 200px;
-  }
-}
-
-.tiled_inner {
-  padding: 2px;
-}
-
-.tiles_block {
-  background: #e5e5e5;
-  padding: 15px;
-}
-
-.tiles_wrapper {
-  font-size: 0;
-  text-align: left;
-
-  &:after {
+.tiled {
+  &_item {
     display: inline-block;
-    width: 100%;
-    content: '';
+    vertical-align: top;
+    margin: 0;
+    border: 0;
+    width: 10%;
+
+    img.preview {
+      display: block;
+      width: 100%;
+    }
+
+    .preview.s201_200 {
+      max-height: 200px;
+    }
+  }
+
+  &_inner {
+    padding: 2px;
+  }
+}
+
+.tiles {
+  &_block {
+    background: #e5e5e5;
+    padding: 15px;
+  }
+
+  &_wrapper {
+    font-size: 0;
+    text-align: left;
+
+    &:after {
+      display: inline-block;
+      width: 100%;
+      content: '';
+    }
   }
 }
 

@@ -49,6 +49,11 @@
     height: 16px;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    -webkit-animation: none;
+    animation: none;
+  }
+
   @keyframes heartbeat {
     0%,
     100%,
@@ -68,9 +73,15 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .heart {
-    -webkit-animation: none;
-    animation: none;
+.sp-about {
+  &__card {
+    display: flow-root;
+    overflow: visible;
+  }
+
+  &__side {
+    float: right;
+    margin-left: 16px;
+    text-align: right;
   }
 }

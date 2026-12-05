@@ -1,12 +1,31 @@
 import type { Feature } from '@/core/feature'
+import type { SeasonChoice } from '@/types/settings'
 import { el } from '@zero-dependency/dom'
 import { ensureStyle, removeStyle } from '@/core/appearance'
-import { checkboxDisabledClass, onSiteChange, setChecked, siteCheckbox } from '@/core/checkbox'
+import {
+  checkboxDisabledClass,
+  onSiteChange,
+  setChecked,
+  siteCheckbox,
+} from '@/core/checkbox'
 import { byId } from '@/core/dom'
 import { isCardPlace, unavailableOnTouch } from '@/core/feature'
-import { attentionTitle, closable, modalConfirm, modalMessage, notice } from '@/core/modals'
+import {
+  attentionTitle,
+  closable,
+  modalConfirm,
+  modalMessage,
+  notice,
+} from '@/core/modals'
 import { pkgVersion } from '@/core/pkg-info'
-import { clearSettings, isFlag, setSetting, settingEnabled, subscribeSettings } from '@/core/settings-store'
+import {
+  clearSettings,
+  isFlag,
+  setSetting,
+  settingEnabled,
+  settingKey,
+  subscribeSettings,
+} from '@/core/settings-store'
 import {
   backupFlag,
   baseUrl,
@@ -21,6 +40,7 @@ import {
   siteSettingsUrl,
 } from '@/core/site'
 import { renderChangelog } from '@/features/check-updates'
+import { chosenEvent, seasonChoice, seasonEvents } from '@/features/events'
 import settingsCss from '@/styles/settings.scss?inline'
 import { renderBackup } from './backup'
 import { mountDeveloperTools } from './developer'
@@ -185,6 +205,77 @@ function openSubview({ title, flag, href, render }: Subview) {
   }
 }
 
+const eventMenuId = 'sp-event-menu'
+
+function closeSitePopper(panel: HTMLElement) {
+  const closer = el('a', {
+    href: '#',
+    className: 'js-popper_close',
+  })
+  closer.addEventListener('click', (event) => {
+    event.preventDefault()
+  })
+  panel.append(closer)
+  closer.click()
+  closer.remove()
+}
+
+export function eventPicker() {
+  const rows: { id: SeasonChoice, title: string, span: string }[] = [
+    { id: seasonChoice.auto, title: 'Авто', span: '' },
+    ...seasonEvents.map(event => ({
+      id: event.id,
+      title: event.title,
+      span: event.span,
+    })),
+    { id: seasonChoice.off, title: 'Выключено', span: '' },
+  ]
+
+  const menu = el('div', {
+    id: eventMenuId,
+    className: 'popper-dropdown',
+  })
+  menu.dataset.popperFullWidth = 'false'
+  menu.dataset.popperPlacement = 'top-end'
+  const items = rows.map((row, index) => {
+    const item = el('a', {
+      href: '#',
+      className: index === rows.length - 1 ? 'list-link list-link_last' : 'list-link',
+    }, el('span', { className: 't js-text', textContent: row.title }))
+    item.dataset.event = row.id
+    if (row.span) item.append(el('span', { className: 'cnt', textContent: row.span }))
+    item.addEventListener('click', (event) => {
+      event.preventDefault()
+      setSetting(settingKey.seasonEvent, row.id)
+      closeSitePopper(menu)
+    })
+    return item
+  })
+  menu.append(...items)
+
+  const paint = () => {
+    const current = chosenEvent()
+    for (const item of items) {
+      item.classList.toggle('clicked', item.dataset.event === current)
+    }
+  }
+
+  const toggle = el('a', {
+    href: '#',
+    className: 'spo_desc js-popper_open',
+    textContent: 'Праздники',
+  })
+  toggle.dataset.popperId = eventMenuId
+  toggle.dataset.popperClickedClass = ''
+  toggle.addEventListener('click', (event) => {
+    event.preventDefault()
+  })
+
+  menu.addEventListener('popper:beforeOpen', paint)
+  paint()
+  return el('div', { className: 'sp-event' }, [toggle, menu])
+}
+
 function paintAbout() {
   const aboutLink = (href: string, text: string) => el('a', {
     href,
@@ -194,16 +285,17 @@ function paintAbout() {
   })
 
   const about = el('div', { className: 'widgets-group widgets-group_top nl wbg' })
+  const side = el('div', { className: 'sp-about__side' })
+  side.append(
+    el('div', { textContent: `v${pkgVersion}` }),
+    eventPicker(),
+  )
   const title = el('div', { className: 'grey' })
   title.append(
     'Разработано ',
     aboutLink(`${baseUrl}/mysite/index/anomaiy`, 'crashmax'),
     ' с любовью ',
     el('span', { className: 'heart', innerHTML: `<img src="${heartIcon}" alt="❤️" width="16" height="16">` }),
-    el('div', {
-      innerHTML: `v${pkgVersion}`,
-      style: { float: 'right' },
-    }),
   )
   const groups = el('div', { className: 'grey' })
   groups.append(
@@ -212,7 +304,7 @@ function paintAbout() {
     ' и в ',
     aboutLink(telegramUrl, 'Telegram'),
   )
-  about.append(el('div', { className: 'content-item3' }, [title, groups]))
+  about.append(el('div', { className: 'content-item3 sp-about__card' }, [side, title, groups]))
   byId(settingsDom.about)?.append(about)
 }
 

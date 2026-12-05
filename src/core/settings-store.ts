@@ -91,6 +91,7 @@ export const defaultSettings = {
     order: [],
     hidden: [],
   },
+  seasonEvent: 'auto',
 } satisfies Settings
 
 const nestedKeys = new Set<keyof Settings>(
@@ -167,6 +168,7 @@ export const settingKey = {
   weatherTime: 'weatherSet.time',
   profileLinksOrder: 'profileLinksSet.order',
   profileLinksHidden: 'profileLinksSet.hidden',
+  seasonEvent: 'seasonEvent',
 } as const satisfies Record<string, SettingPath>
 
 export function setSetting<P extends SettingPath>(key: P, value: ValueAt<P>) {

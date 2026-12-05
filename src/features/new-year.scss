@@ -1,0 +1,297 @@
+.sp-newyear {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+
+  &__snow,
+  &__garland,
+  &__snowman,
+  &__figure,
+  &__flake,
+  &__crystal {
+    pointer-events: none;
+  }
+
+  &__snow {
+    position: absolute;
+    inset: 0;
+  }
+
+  &__glyphs {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+
+  &__flake {
+    position: absolute;
+    top: -8%;
+    left: var(--x);
+    opacity: var(--fade);
+    animation: sp-snow-fall var(--duration) linear infinite;
+    animation-delay: var(--delay);
+    width: var(--size);
+    height: var(--size);
+
+    &_dust,
+    &_soft {
+      border-radius: 50%;
+    }
+
+    &_dust {
+      background: radial-gradient(circle at 40% 40%, #fff 0 42%, rgb(232 240 246 / 0%) 74%);
+    }
+
+    &_soft {
+      background:
+        radial-gradient(circle at 34% 32%, #fff 0 16%, rgb(255 255 255 / 0%) 42%),
+        radial-gradient(circle at 50% 56%, #fff 0 28%, #e7eef5 52%, #9eb4c6 70%, rgb(158 180 198 / 0%) 78%);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      top: var(--y);
+      animation: none;
+    }
+  }
+
+  &__crystal {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  &__garland {
+    position: absolute;
+    height: 56px;
+    overflow: visible;
+  }
+
+  &__wire {
+    display: block;
+    overflow: visible;
+  }
+
+  &__cord {
+    fill: none;
+    stroke: #e6c56a;
+    stroke-linecap: round;
+    stroke-width: 1.35;
+
+    &_edge {
+      stroke: #5a3e16;
+      stroke-width: 2.7;
+    }
+  }
+
+  &__stem {
+    stroke: #5a3e16;
+    stroke-linecap: round;
+    stroke-width: 1.15;
+  }
+
+  &__sprig {
+    fill: none;
+    stroke: #6ea36a;
+    stroke-linecap: round;
+    stroke-width: 1.35;
+  }
+
+  &__glow {
+    opacity: 0.55;
+    animation: sp-lamp 2.6s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.31s);
+
+    @media (prefers-reduced-motion: reduce) {
+      opacity: 0.42;
+      animation: none;
+    }
+  }
+
+  &__snowman {
+    position: absolute;
+    z-index: 1;
+    width: 156px;
+  }
+
+  &_site &__snowman {
+    right: calc(var(--sp-layout-right, 12px) + 12px);
+    bottom: 12px;
+    left: auto;
+  }
+
+  &_page &__snowman {
+    width: 148px;
+  }
+
+  &__figure {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  &__body {
+    transform-box: view-box;
+    transform-origin: 50% 96%;
+    animation: sp-snowman-sway 5s ease-in-out infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  &__shadow {
+    opacity: 0.2;
+    fill: #1c2a3a;
+  }
+
+  &__arm,
+  &__twig {
+    fill: none;
+    stroke: #6b4630;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &__arm {
+    stroke-width: 5;
+  }
+
+  &__twig {
+    stroke-width: 2.8;
+  }
+
+  &__shine {
+    opacity: 0.7;
+    fill: #fff;
+  }
+
+  &__clump {
+    fill: #fff;
+  }
+
+  &__coal,
+  &__eye {
+    fill: #2a3138;
+  }
+
+  &__catch {
+    fill: #fff;
+  }
+
+  &__scarf {
+    fill: #c5363a;
+  }
+
+  &__stripe {
+    fill: none;
+    stroke: #f2c14e;
+    stroke-linecap: round;
+    stroke-width: 2.6;
+  }
+
+  &__fold {
+    opacity: 0.8;
+    fill: none;
+    stroke: #9d2b30;
+    stroke-linecap: round;
+    stroke-width: 1.5;
+  }
+
+  &__fringe {
+    fill: none;
+    stroke: #9d2b30;
+    stroke-linecap: round;
+    stroke-width: 1.8;
+  }
+
+  &__nose {
+    fill: #e8842a;
+
+    &-shine {
+      fill: #ffc27a;
+    }
+  }
+
+  &__hat,
+  &__brim {
+    fill: #243044;
+  }
+
+  &__hatshine {
+    opacity: 0.45;
+    fill: #8ea4be;
+  }
+
+  &__brim-edge {
+    opacity: 0.45;
+    fill: #121820;
+  }
+
+  &__band {
+    fill: #d23b3b;
+  }
+
+  @media (max-width: 640px) {
+    &__snowman,
+    &_page &__snowman,
+    &_site &__snowman {
+      width: 112px;
+    }
+  }
+}
+
+@keyframes sp-snow-fall {
+  0% {
+    transform: translate3d(0, -6vh, 0) rotate(0deg);
+  }
+
+  28% {
+    transform: translate3d(var(--sway), 30vh, 0) rotate(calc(var(--spin) * 0.28));
+  }
+
+  56% {
+    transform: translate3d(calc(var(--sway) * -0.7), 62vh, 0) rotate(calc(var(--spin) * 0.56));
+  }
+
+  100% {
+    transform: translate3d(calc(var(--sway) * 0.22), 112vh, 0) rotate(var(--spin));
+  }
+}
+
+@keyframes sp-lamp {
+  0%,
+  100% {
+    opacity: 0.28;
+  }
+
+  50% {
+    opacity: 0.75;
+  }
+}
+
+@keyframes sp-snowman-sway {
+  0%,
+  100% {
+    transform: rotate(-1.4deg);
+  }
+
+  50% {
+    transform: rotate(1.4deg);
+  }
+}
+
+html.sp-newyear-site {
+  &,
+  body,
+  .root {
+    background-image: var(--sp-newyear-pattern) !important;
+    background-size: 420px 420px !important;
+    background-repeat: repeat !important;
+    background-color: #141820 !important;
+  }
+}

@@ -8,6 +8,7 @@ import {
 } from '@/features/check-updates/changelog'
 import { changelogSchema } from '@/features/check-updates/types'
 import { mountHalloween } from '@/features/halloween/halloween'
+import { mountNewYear } from '@/features/new-year'
 
 import {
   featureGroups,
@@ -16,6 +17,7 @@ import {
 } from './content'
 import './index.scss'
 import '@/features/halloween/halloween.scss'
+import '@/features/new-year.scss'
 
 const siteOrigin = 'https://spaces.im'
 const install = document.querySelector<HTMLButtonElement>('[data-install]')
@@ -214,3 +216,4 @@ if (privacy) paintPrivacy(privacy)
 const ready = changelog ? paintChangelog(changelog, pkgVersion) : Promise.resolve()
 ready.then(revealHash)
 mountHalloween('page')
+mountNewYear('page')

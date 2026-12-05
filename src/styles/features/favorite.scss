@@ -1,5 +1,5 @@
-@media (max-width: 480px) {
-  .bp.ico_spinner {
+.bp.ico_spinner {
+  @media (max-width: 480px) {
     display: none;
   }
 }

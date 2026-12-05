@@ -1,6 +1,8 @@
 import type { Feature } from '@/core/feature'
 import { ensureStyle, removeStyle } from '@/core/appearance'
+import { subscribeSettings } from '@/core/settings-store'
 import { assetOrigin } from '@/core/site'
+import { runningEvent, seasonChoice } from '@/features/events'
 import css from './halloween.scss?inline'
 
 const layerId = 'SP_PLUS_HALLOWEEN'
@@ -10,14 +12,6 @@ const darkClass = 'root--theme-dark'
 const patternVar = '--sp-halloween-pattern'
 
 let themeLocked = false
-
-const october = 9
-const halloweenDay = 31
-
-function inSeason() {
-  const now = new Date()
-  return now.getMonth() === october && now.getDate() === halloweenDay
-}
 
 const flights = [
   { drop: '0px', scale: '0.72', duration: '9s', delay: '-2s', bob: '16px' },
@@ -472,7 +466,7 @@ function removeHalloween() {
 }
 
 export function mountHalloween(variant: 'site' | 'page') {
-  if (!inSeason()) return
+  if (runningEvent() !== seasonChoice.halloween) return
   if (!document.getElementById(layerId)) {
     const layer = document.createElement('div')
     layer.id = layerId
@@ -506,20 +500,28 @@ export const halloween: Feature = {
   core: true,
   reset: clearHiddenGhosts,
   start: (ctx) => {
-    if (!inSeason()) return
+    const sync = () => {
+      if (runningEvent() !== seasonChoice.halloween) {
+        removeHalloween()
+        removeStyle(styleId)
+        return
+      }
 
-    window.addEventListener('resize', onResize)
-    const stop = ctx.onDom(() => {
       ensureStyle(styleId, css)
       document.documentElement.classList.add(siteClass)
       applyPattern()
       forceDark()
       mountHalloween('site')
       watchLayout()
-    })
+    }
+
+    window.addEventListener('resize', onResize)
+    const stop = ctx.onDom(sync)
+    const unsub = subscribeSettings(sync)
 
     return () => {
       stop()
+      unsub()
       window.removeEventListener('resize', onResize)
       removeHalloween()
       removeStyle(styleId)

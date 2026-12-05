@@ -53,10 +53,12 @@
   }
 }
 
-.vjs-theme-desktop .sp-playback {
-  line-height: 3.5em;
-}
+.sp-playback {
+  .vjs-theme-desktop & {
+    line-height: 3.5em;
+  }
 
-.vjs-theme-touch .sp-playback {
-  line-height: 3em;
+  .vjs-theme-touch & {
+    line-height: 3em;
+  }
 }
