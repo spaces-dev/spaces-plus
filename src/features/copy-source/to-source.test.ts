@@ -89,6 +89,11 @@ describe('toSource', () => {
     expect(sourceOf('<a href="https://example/?spoiler=1" class="splr_item">жми</a>')).toBe('жми')
   })
 
+  it('wraps hidden text and keeps the markup inside it', () => {
+    expect(sourceOf('<span class="hidden-text">spaces plus</span>')).toBe('[hide]spaces plus[/hide]')
+    expect(sourceOf('до <span class="hidden-text">секрет</span> после')).toBe('до [hide]секрет[/hide] после')
+  })
+
   it('trims the padding the page puts around a spoiler', () => {
     const html = '<span class="spo_all"><a href="" class="splr_item"><span class="spo_desc"> тайна </span></a><div class="spo_text"> секрет </div></span>'
     expect(sourceOf(html)).toBe('[spoiler=тайна]секрет[/spoiler]')

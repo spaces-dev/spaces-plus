@@ -77,6 +77,15 @@ function trimEdges(pieces: Piece[]) {
   return next.filter(piece => piece.type !== 'text' || piece.value)
 }
 
+function hidePiece(element: HTMLElement): Piece[] {
+  return [{
+    type: 'tag',
+    name: 'hide',
+    param: '',
+    children: renderChildren(element),
+  }]
+}
+
 function spoilerPiece(element: HTMLElement): Piece[] {
   const label = element.querySelector('.spo_desc')?.textContent?.trim() ?? ''
   const body = element.querySelector('.spo_text')
@@ -171,6 +180,9 @@ function wrapsFor(element: HTMLElement): Wrap[] {
 function renderElement(element: HTMLElement): Piece[] {
   const tag = element.tagName.toLowerCase()
   if (skippedTags.has(tag)) return []
+  if (element.classList.contains('hidden-text')) {
+    return hidePiece(element)
+  }
   if (element.classList.contains('spo_all')) return spoilerPiece(element)
   if (isAttach(element)) return []
   if (tag === 'br') return [{ type: 'text', value: '\n' }]
