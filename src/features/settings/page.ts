@@ -23,6 +23,7 @@ import {
 import { renderChangelog } from '@/features/check-updates'
 import settingsCss from '@/styles/settings.scss?inline'
 import { renderBackup } from './backup'
+import { mountDeveloperTools } from './developer'
 import { plusSettingsTitle, settingsAreaId, settingsDom, settingsGroupId } from './ids'
 import { settingsLayout } from './layout'
 
@@ -324,6 +325,7 @@ function openSettings(features: Feature[]) {
   misc?.append(backup, changelog, reset)
   paintAbout()
   watchSettings(features)
+  mountDeveloperTools()
 }
 
 export function resetInstalledState(features: readonly Feature[]) {
